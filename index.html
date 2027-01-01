@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>새해복 많이 받으세요</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Jua', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 52%, #bae6fd 100%);
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 양이 황금을 뱉어내는 애니메이션 (입에서 나와 초원 앞으로 통통 튀며 안착) */
+    @keyframes spitGold {
+      0% { transform: translateY(-95px) scale(0.15) rotate(-180deg); opacity: 0; }
+      30% { transform: translateY(-135px) translateX(18px) scale(0.85) rotate(-30deg); opacity: 1; }
+      60% { transform: translateY(18px) translateX(28px) scale(1.12) rotate(12deg); opacity: 1; }
+      78% { transform: translateY(-10px) translateX(20px) scale(0.96) rotate(-5deg); opacity: 1; }
+      100% { transform: translateY(0) translateX(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-spit-gold {
+      animation: spitGold 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 뱉을 때 양이 살짝 숙이며 힘주는 모션 */
+    @keyframes sheepSpitRecoil {
+      0% { transform: scale(1, 1) translateY(0); }
+      30% { transform: scale(1.06, 0.94) translateY(5px); }
+      55% { transform: scale(0.97, 1.04) translateY(-4px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .animate-sheep-spit {
+      animation: sheepSpitRecoil 0.5s ease-out;
+    }
+
+    /* 따뜻한 햇님 빛 번짐 애니메이션 */
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .sun-glow {
+      animation: sunPulse 4s ease-in-out infinite;
+    }
+
+    /* 구름 떠다니는 애니메이션 */
+    @keyframes cloudMove {
+      0% { transform: translateX(-15vw); }
+      100% { transform: translateX(115vw); }
+    }
+    .cloud {
+      position: absolute;
+      opacity: 0.85;
+      filter: drop-shadow(0 6px 12px rgba(255, 255, 255, 0.5));
+      animation: cloudMove var(--speed, 25s) linear infinite;
+    }
+
+    /* 양이 왼쪽에서 통통통 걸어오는 애니메이션 */
+    @keyframes sheepWalkIn {
+      0% { transform: translateX(-65vw) translateY(0) rotate(-3deg); }
+      15% { transform: translateX(-52vw) translateY(-14px) rotate(3deg); }
+      30% { transform: translateX(-39vw) translateY(0) rotate(-3deg); }
+      45% { transform: translateX(-26vw) translateY(-12px) rotate(3deg); }
+      60% { transform: translateX(-13vw) translateY(0) rotate(-2deg); }
+      75% { transform: translateX(-4vw) translateY(-10px) rotate(2deg); }
+      90% { transform: translateX(0) translateY(-3px) rotate(0deg); }
+      100% { transform: translateX(0) translateY(0) rotate(0deg); }
+    }
+    .animate-sheep-walk {
+      animation: sheepWalkIn 2.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* 황금 반짝임 및 흔들림 */
+    @keyframes goldGlow {
+      0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6)); transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.06) rotate(-3deg); }
+      50% { filter: drop-shadow(0 0 30px rgba(255, 230, 80, 1)); transform: scale(1.08) rotate(3deg); }
+      75% { transform: scale(1.06) rotate(-2deg); }
+    }
+    .animate-gold {
+      animation: goldGlow 1.8s ease-in-out infinite;
+    }
+
+    /* 황금 뚜껑 열리기 애니메이션 */
+    @keyframes popIn {
+      0% { transform: scale(0.3) translateY(40px); opacity: 0; }
+      70% { transform: scale(1.08) translateY(-10px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* 빛줄기 회전 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunburst {
+      animation: spinSlow 20s linear infinite;
+    }
+
+    /* 황금 텍스트 효과 */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fff6a8 0%, #ffd700 35%, #f59e0b 65%, #fff6a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    }
+
+    /* 캔버스 컨페티 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="w-full h-screen flex flex-col items-center justify-center relative overflow-hidden">
+
+  <!-- 폭죽/꽃가루 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 배경 별과 구름 컨테이너 -->
+  <div id="sky-bg" class="fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- 푸르른 하늘의 햇님 -->
+  <div class="fixed top-8 right-8 sm:top-12 sm:right-16 z-0 pointer-events-none sun-glow">
+    <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-yellow-200 via-yellow-300 to-amber-400 shadow-[0_0_60px_rgba(253,224,71,0.9),0_0_120px_rgba(251,191,36,0.5)]"></div>
+  </div>
+
+  <!-- 싱그러운 초록 잔디 초원 (언덕 레이어) -->
+  <div class="fixed inset-x-0 bottom-0 h-[42vh] z-0 pointer-events-none overflow-hidden">
+    <!-- 멀리 있는 연한 초록 언덕 -->
+    <div class="absolute -left-[10%] bottom-[10vh] w-[75%] h-[28vh] rounded-[100%] bg-gradient-to-b from-lime-400 to-green-500"></div>
+    <div class="absolute -right-[15%] bottom-[8vh] w-[75%] h-[30vh] rounded-[100%] bg-gradient-to-b from-emerald-400 to-green-600"></div>
+    <!-- 앞쪽 진한 잔디 언덕 -->
+    <div class="absolute -left-[20%] -bottom-[12vh] w-[140%] h-[36vh] rounded-[100%] bg-gradient-to-b from-green-500 via-green-600 to-emerald-700 border-t-4 border-lime-300/60 shadow-inner"></div>
+    <!-- 귀여운 초원 꽃과 풀 디테일 -->
+    <div class="absolute bottom-6 left-[12%] text-xl sm:text-2xl opacity-90">🌼</div>
+    <div class="absolute bottom-10 left-[28%] text-lg sm:text-xl opacity-80">🌱</div>
+    <div class="absolute bottom-5 right-[15%] text-xl sm:text-2xl opacity-90">🌸</div>
+    <div class="absolute bottom-12 right-[30%] text-lg sm:text-xl opacity-80">🍀</div>
+    <div class="absolute bottom-8 left-[52%] text-lg sm:text-xl opacity-85">🌼</div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <main class="relative z-10 w-full max-w-md px-4 flex flex-col items-center justify-end pb-[16vh] min-h-screen">
+
+    <!-- 무대 영역 (양은 초원에 고정, 황금은 입에서 튀어나옴) -->
+    <div class="relative flex flex-col items-center justify-end w-full">
+      <!-- 1. 복양 (왼쪽에서 걸어옴, 더 큰 사이즈) -->
+      <div id="pig-wrapper" class="relative flex flex-col items-center z-10">
+        <!-- 복양 본체 (2027 정미년 붉은 양) -->
+        <div id="pig-body" class="relative">
+          <svg width="240" height="215" viewBox="0 0 180 160" fill="none" class="drop-shadow-xl">
+            <ellipse cx="90" cy="147" rx="52" ry="9" fill="#000000" opacity="0.22"/>
+            <!-- 살짝 처진 귀여운 양 귀 -->
+            <ellipse cx="42" cy="78" rx="18" ry="10" transform="rotate(-18 42 78)" fill="#fca5a5" stroke="#7f1d1d" stroke-width="2.5"/>
+            <ellipse cx="138" cy="76" rx="18" ry="10" transform="rotate(18 138 76)" fill="#fca5a5" stroke="#7f1d1d" stroke-width="2.5"/>
+            <!-- 복슬복슬한 붉은 양털 몸통/머리 (구름 모양) -->
+            <circle cx="90" cy="88" r="50" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="54" cy="64" r="24" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="126" cy="64" r="24" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="44" cy="96" r="23" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="136" cy="96" r="23" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="64" cy="122" r="22" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="116" cy="122" r="22" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <circle cx="90" cy="126" r="23" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <!-- 안쪽 선 덮기용 중앙 원 -->
+            <ellipse cx="90" cy="90" rx="52" ry="42" fill="#dc2626"/>
+            <!-- 양의 작은 뿔 (황금빛) -->
+            <path d="M58 46 Q46 28 60 22 Q70 28 68 42 Z" fill="#fbbf24" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M122 46 Q134 28 120 22 Q110 28 112 42 Z" fill="#fbbf24" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 황금 복(福) 머리띠 -->
+            <path d="M54 54 Q90 42 126 54" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="90" cy="46" r="11" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+            <text x="90" y="51" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">福</text>
+            <!-- 양의 얼굴 (더 동물스럽게 귀여운 양 주둥이 모양) -->
+            <path d="M58 84 C58 64 122 64 122 84 C122 104 108 122 90 122 C72 122 58 104 58 84 Z" fill="#fee2e2" stroke="#7f1d1d" stroke-width="2.5"/>
+            <!-- 이마 쪽 붉은 양털 앞머리 (복슬복슬한 뽀글이 구름 모양) -->
+            <g fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round">
+              <circle cx="71" cy="72" r="9"/>
+              <circle cx="83" cy="69" r="10"/>
+              <circle cx="97" cy="69" r="10"/>
+              <circle cx="109" cy="72" r="9"/>
+            </g>
+            <!-- 앞머리 안쪽 경계선 부드럽게 덮기 -->
+            <ellipse cx="90" cy="69" rx="22" ry="7" fill="#dc2626"/>
+            <!-- 깜찍한 까만 단추 눈 (사람 느낌 제거) -->
+            <ellipse cx="73" cy="90" rx="4.5" ry="5.5" fill="#1c1917"/>
+            <circle cx="71.5" cy="88" r="1.8" fill="#ffffff"/>
+            <ellipse cx="107" cy="90" rx="4.5" ry="5.5" fill="#1c1917"/>
+            <circle cx="105.5" cy="88" r="1.8" fill="#ffffff"/>
+            <!-- 연한 볼터치 -->
+            <ellipse cx="66" cy="98" rx="5.5" ry="3" fill="#fb7185" opacity="0.5"/>
+            <ellipse cx="114" cy="98" rx="5.5" ry="3" fill="#fb7185" opacity="0.5"/>
+            <!-- 양 특유의 작은 V자 코와 입 -->
+            <path d="M85 101 L95 101 L90 106 Z" fill="#be123c" stroke="#7f1d1d" stroke-width="1" stroke-linejoin="round"/>
+            <path id="sheep-mouth" d="M90 106 L90 110 M90 110 Q85 113 82 110 M90 110 Q95 113 98 110" stroke="#7f1d1d" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- 뱉을 때 열리는 입 (기본 숨김) -->
+            <ellipse id="sheep-open-mouth" cx="90" cy="112" rx="7" ry="6" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5" style="display: none;"/>
+            <!-- 앞발 (굽) -->
+            <ellipse cx="62" cy="142" rx="10" ry="7" fill="#450a0a" stroke="#450a0a" stroke-width="2"/>
+            <ellipse cx="118" cy="142" rx="10" ry="7" fill="#450a0a" stroke="#450a0a" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2. 황금(골드바) 컨테이너 (양의 위치에 영향 주지 않도록 absolute 고정) -->
+      <div id="gold-container" onclick="openGold()" class="hidden absolute -bottom-16 flex-col items-center cursor-pointer group z-20" role="button" tabindex="0" aria-label="황금 열기">
+        <span class="mb-1.5 px-3.5 py-1 rounded-full bg-amber-950/80 border-2 border-yellow-300 text-yellow-200 text-sm shadow-lg animate-bounce">
+          눌러서 열어보세요! ✨
+        </span>
+        <!-- 황금 SVG (반짝이는 입체 골드바) -->
+        <div class="animate-gold transition-transform duration-300 group-hover:scale-110 active:scale-95">
+          <svg width="180" height="105" viewBox="0 0 180 105" fill="none">
+            <!-- 뒤쪽 후광 -->
+            <ellipse cx="90" cy="58" rx="75" ry="36" fill="url(#goldRadial)" opacity="0.55"/>
+            <!-- 골드바 바닥 그림자 -->
+            <ellipse cx="90" cy="92" rx="68" ry="8" fill="#000000" opacity="0.35"/>
+            <!-- 골드바 윗면 (사다리꼴) -->
+            <path d="M36 52 L60 28 L146 28 L122 52 Z" fill="url(#goldTopGrad)" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 골드바 앞면 -->
+            <path d="M22 78 L36 52 L122 52 L134 78 Z" fill="url(#goldFrontGrad)" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 골드바 오른쪽 옆면 (입체감) -->
+            <path d="M122 52 L146 28 L158 54 L134 78 Z" fill="url(#goldSideGrad)" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 윗면 광택 사선 -->
+            <path d="M68 28 L86 28 L62 52 L44 52 Z" fill="#ffffff" opacity="0.45"/>
+            <path d="M96 28 L104 28 L80 52 L72 52 Z" fill="#ffffff" opacity="0.3"/>
+            <!-- 윗면 각인 (999.9 / 福) -->
+            <text x="91" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e" letter-spacing="1" transform="skewX(-45) translate(41, 0)">999.9</text>
+            <!-- 앞면 福 각인 -->
+            <text x="78" y="71" text-anchor="middle" font-size="16" font-weight="bold" fill="#78350f">福 GOLD</text>
+            <!-- 반짝이 별 -->
+            <path d="M30 26 L33 17 L36 26 L45 29 L36 32 L33 41 L30 32 L21 29 Z" fill="#fef08a"/>
+            <path d="M150 22 L152 16 L154 22 L160 24 L154 26 L152 32 L150 26 L144 24 Z" fill="#ffffff"/>
+            <defs>
+              <linearGradient id="goldTopGrad" x1="36" y1="28" x2="146" y2="52" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fef08a"/>
+                <stop offset="0.5" stop-color="#facc15"/>
+                <stop offset="1" stop-color="#eab308"/>
+              </linearGradient>
+              <linearGradient id="goldFrontGrad" x1="22" y1="52" x2="134" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fde047"/>
+                <stop offset="0.6" stop-color="#f59e0b"/>
+                <stop offset="1" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="goldSideGrad" x1="122" y1="28" x2="158" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#d97706"/>
+                <stop offset="1" stop-color="#78350f"/>
+              </linearGradient>
+              <radialGradient id="goldRadial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 58) rotate(90) scale(36 75)">
+                <stop stop-color="#fef08a"/>
+                <stop offset="1" stop-color="#fef08a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3. 황금이 열렸을 때 나오는 메시지 카드 -->
+    <div id="message-card" class="hidden fixed inset-0 z-30 flex items-center justify-center p-5 bg-black/60 backdrop-blur-sm">
+      <!-- 회전하는 빛줄기 배경 -->
+      <div class="sunburst fixed w-[150vmax] h-[150vmax] opacity-20 pointer-events-none"
+           style="background: repeating-conic-gradient(from 0deg, #fde047 0deg 15deg, transparent 15deg 30deg);"></div>
+
+      <div class="animate-pop-in relative w-full max-w-sm bg-gradient-to-b from-amber-900/95 via-red-950/95 to-amber-950/95 border-4 border-yellow-400 rounded-3xl p-7 text-center shadow-[0_0_50px_rgba(255,215,0,0.4)]">
+        
+        <!-- 상단 복양 & 황금 아이콘 -->
+        <div class="flex justify-center items-center gap-2 mb-4 -mt-12">
+          <span class="text-5xl drop-shadow-lg animate-bounce">🐑</span>
+          <span class="text-5xl drop-shadow-lg">💰</span>
+        </div>
+
+        <p class="text-yellow-300/90 text-sm sm:text-base tracking-widest mb-2">
+          ✨ 2027 정미년 새해 인사 ✨
+        </p>
+
+        <!-- 핵심 멘트 -->
+        <h1 class="text-3xl sm:text-4xl leading-snug font-bold text-gold-gradient mb-5 break-keep">
+          새해복 많이<br>받으세요
+        </h1>
+
+        <p class="text-amber-100/90 text-base sm:text-lg leading-relaxed mb-7 break-keep">
+          배유빈이 빌어드립니다
+        </p>
+
+        <!-- 버튼 영역 -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="shootConfetti()" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-amber-950 font-bold text-lg shadow-lg active:scale-95 transition transform hover:brightness-110">
+            🎉 폭죽 터뜨리기
+          </button>
+          <button onclick="replayAnimation()" class="w-full py-3 px-5 rounded-2xl bg-white/10 border border-yellow-300/50 text-yellow-100 font-bold text-lg active:scale-95 transition transform hover:bg-white/20">
+            🔄 다시 보기
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // 배경 구름 생성 (푸르른 하늘)
+    function createSkyBackground() {
+      const sky = document.getElementById('sky-bg');
+      if (!sky) return;
+      sky.innerHTML = '';
+
+      // 구름 생성
+      for (let i = 0; i < 6; i++) {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.top = (6 + Math.random() * 28) + '%';
+        cloud.style.left = (Math.random() * 60 - 20) + '%';
+        cloud.style.setProperty('--speed', (22 + Math.random() * 20) + 's');
+        cloud.style.animationDelay = (-Math.random() * 20) + 's';
+        cloud.innerHTML = `<svg width="${85 + Math.random() * 65}" height="52" viewBox="0 0 120 60" fill="#ffffff">
+          <circle cx="30" cy="38" r="18"/>
+          <circle cx="52" cy="24" r="22"/>
+          <circle cx="78" cy="30" r="18"/>
+          <circle cx="96" cy="40" r="14"/>
+          <rect x="28" y="34" width="68" height="20" rx="10"/>
+        </svg>`;
+        sky.appendChild(cloud);
+      }
+    }
+
+    // 애니메이션 시퀀스 실행
+    function startSequence() {
+      const pigWrapper = document.getElementById('pig-wrapper');
+      const pigBody = document.getElementById('pig-body');
+      const goldContainer = document.getElementById('gold-container');
+      const messageCard = document.getElementById('message-card');
+      const sheepMouth = document.getElementById('sheep-mouth');
+      const sheepOpenMouth = document.getElementById('sheep-open-mouth');
+
+      // 초기화
+      messageCard.classList.add('hidden');
+      goldContainer.classList.add('hidden');
+      goldContainer.classList.remove('flex', 'animate-spit-gold');
+      if (sheepMouth && sheepOpenMouth) {
+        sheepMouth.style.display = 'block';
+        sheepOpenMouth.style.display = 'none';
+      }
+      if (pigBody) {
+        pigBody.classList.remove('animate-sheep-spit');
+      }
+      pigWrapper.classList.remove('animate-sheep-walk');
+      void pigWrapper.offsetWidth; // reflow 트리거
+
+      // 1단계: 왼쪽에서 초원 위를 통통통 걸어오기
+      pigWrapper.classList.add('animate-sheep-walk');
+
+      // 2단계: 도착 후 입을 벌리며 황금을 퉤! 뱉어내기 (양은 초원에 그대로 서 있음)
+      setTimeout(() => {
+        if (pigBody) {
+          pigBody.classList.remove('animate-sheep-spit');
+          void pigBody.offsetWidth;
+          pigBody.classList.add('animate-sheep-spit');
+        }
+        if (sheepMouth && sheepOpenMouth) {
+          sheepMouth.style.display = 'none';
+          sheepOpenMouth.style.display = 'block';
+        }
+        goldContainer.classList.remove('hidden');
+        goldContainer.classList.add('flex', 'animate-spit-gold');
+      }, 2150);
+
+      // 뱉은 뒤 입 다시 닫기
+      setTimeout(() => {
+        if (sheepMouth && sheepOpenMouth) {
+          sheepMouth.style.display = 'block';
+          sheepOpenMouth.style.display = 'none';
+        }
+      }, 2750);
+    }
+
+    // 황금 클릭 시 열기
+    function openGold() {
+      const messageCard = document.getElementById('message-card');
+      messageCard.classList.remove('hidden');
+      shootConfetti();
+      setTimeout(shootConfetti, 450);
+    }
+
+    // 다시 보기
+    function replayAnimation() {
+      startSequence();
+    }
+
+    // ===== 간단한 황금 폭죽/꽃가루(Confetti) 캔버스 =====
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#ffd700', '#fde047', '#f59e0b', '#fb7185', '#ffffff', '#ef4444'];
+
+    function shootConfetti() {
+      const count = 90;
+      const originX = canvas.width / 2;
+      const originY = canvas.height * 0.48;
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 11 + 4;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 12,
+          gravity: 0.25,
+          alpha: 1
+        });
+      }
+
+      if (!animationId) {
+        updateConfetti();
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, idx) => {
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotationSpeed;
+        p.alpha -= 0.012;
+
+        if (p.alpha <= 0) {
+          particles.splice(idx, 1);
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(updateConfetti);
+      } else {
+        animationId = null;
+      }
+    }
+
+    // 페이지 로드 시 시작
+    window.onload = function () {
+      createSkyBackground();
+      startSequence();
+    };
+  </script>
+</body>
+</html>
